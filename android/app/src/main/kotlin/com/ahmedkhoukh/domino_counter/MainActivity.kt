@@ -1,4 +1,4 @@
-package com.example.domino_counter
+package com.ahmedkhoukh.domino_counter
 
 import io.flutter.embedding.android.FlutterActivity
 
