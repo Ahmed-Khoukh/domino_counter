@@ -3,7 +3,7 @@
     <uses-feature android:name="android.hardware.camera" />
     
     <application
-        android:label="domino_counter"
+        android:label="Domino Counter"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
