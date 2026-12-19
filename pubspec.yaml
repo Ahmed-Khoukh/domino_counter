@@ -1,7 +1,7 @@
 name: domino_counter
 description: "A new Flutter project."
 publish_to: "none"
-version: 0.1.0
+version: 0.1.1+2
 
 environment:
   sdk: ^3.10.4
@@ -19,6 +19,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
@@ -26,3 +27,11 @@ flutter:
   assets:
     - assets/models/best_float32.tflite
     - assets/models/labels.txt
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/app_icon.png"
+  adaptive_icon_background: "#121212"
+  adaptive_icon_foreground: "assets/icon/app_icon.png"
+  remove_alpha_ios: true
