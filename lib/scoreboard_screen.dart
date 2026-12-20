@@ -854,7 +854,7 @@ class _GameSettingsSheet extends StatefulWidget {
 }
 
 class _GameSettingsSheetState extends State<_GameSettingsSheet> {
-  static const _targetPresets = [null, 100, 101, 150, 200];
+  static const _targetPresets = [null, 100, 101, 151, 200];
 
   late int _count;
   late int? _target;

@@ -7,7 +7,7 @@ A Flutter scoreboard app for domino games with on-device YOLOv8 camera scanning 
 - **Camera Domino Scanner:** Take a photo of dominos aligned in the guide box to detect and sum pip counts offline using an on-device YOLOv8 TFLite model.
 - **2, 3, or 4 Players / Teams:** Switch between 2 stacked cards, a 2+1 layout for 3, or a 2×2 grid for 4. Tap any name to edit it.
 - **Quick Add / Subtract Sheet:** Toggle between `+ Add` and `- Subtract`, use cumulative presets (`5, 10, 15, 20, 25, 50`), or type a custom number with a live score preview.
-- **Target Win Score:** Choose a preset (`Off`, `100`, `101`, `150`, `200`) or set a custom target score to trigger a winner alert.
+- **Target Win Score:** Choose a preset (`Off`, `100`, `101`, `151`, `200`) or set a custom target score to trigger a winner alert.
 - **Score History & Undo:** View timestamped round entries in the history sheet and undo the last change from either the top bar or history view.
 - **Auto-Save:** Saves scores, player names, player count, target score, and history locally via `shared_preferences` so games survive app restarts.
 
