@@ -586,8 +586,9 @@ class _ScoreAdjustSheetState extends State<_ScoreAdjustSheet> {
 
   void _submit() {
     if (_points > 0) {
-      widget.onScoreDelta(_isSubtract ? -_points : _points);
+      final delta = _isSubtract ? -_points : _points;
       Navigator.pop(context);
+      widget.onScoreDelta(delta);
     }
   }
 
