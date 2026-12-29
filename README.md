@@ -10,6 +10,7 @@ A Flutter scoreboard app for domino games with on-device YOLOv8 camera scanning 
 - **Target Win Score:** Choose a preset (`Off`, `100`, `101`, `151`, `200`) or set a custom target score to trigger a winner alert.
 - **Score History & Undo:** View timestamped round entries in the history sheet and undo the last change from either the top bar or history view.
 - **Auto-Save:** Saves scores, player names, player count, target score, and history locally via `shared_preferences` so games survive app restarts.
+- **In-App Updates (Android):** Checks GitHub Releases automatically on launch (and on demand in Game Settings), downloads the ABI-matched APK, and opens the Android installer.
 
 ## Download (Android)
 
@@ -40,7 +41,9 @@ lib/
 ├── game_state.dart            # Pure game state, undo/win logic, and JSON serialization
 ├── camera_screen.dart         # Camera preview, lifecycle handling, and photo capture
 ├── bounding_box_overlay.dart  # Semi-transparent cutout guide for aligning dominos
-└── detection_screen.dart      # Image cropping, shared YOLOv8 inference, and dot summation
+├── detection_screen.dart      # Image cropping, shared YOLOv8 inference, and dot summation
+├── app_update_service.dart    # Zero-dependency GitHub Releases updater service
+└── app_update_dialog.dart     # In-app update prompt and download progress dialog
 
 assets/models/
 ├── best_float32.tflite        # Active model bundled in app builds

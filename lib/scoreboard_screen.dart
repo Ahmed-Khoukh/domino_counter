@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'app_update_dialog.dart';
+import 'app_update_service.dart';
 import 'camera_screen.dart';
 import 'game_state.dart';
 
@@ -29,6 +31,38 @@ class _ScoreboardScreenState extends State<ScoreboardScreen> {
   late GameState _state = widget.initialState;
   List<CameraDescription>? _cameras;
   bool _openingCamera = false;
+  bool _hasCheckedUpdate = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkUpdateOnStart());
+  }
+
+  Future<void> _checkUpdateOnStart() async {
+    if (_hasCheckedUpdate) return;
+    _hasCheckedUpdate = true;
+    final update = await AppUpdateService.instance.checkForUpdate(silent: true);
+    if (update != null && mounted) {
+      await showAppUpdateDialog(context, update);
+    }
+  }
+
+  Future<void> _handleManualUpdateCheck() async {
+    try {
+      final update = await AppUpdateService.instance.checkForUpdate(
+        silent: false,
+      );
+      if (!mounted) return;
+      if (update != null) {
+        await showAppUpdateDialog(context, update);
+      } else {
+        _showSnackBar("You're up to date.");
+      }
+    } catch (e) {
+      _showSnackBar('Failed to check for updates: $e');
+    }
+  }
 
   Future<void> _saveState(GameState state) async {
     try {
@@ -239,13 +273,17 @@ class _ScoreboardScreenState extends State<ScoreboardScreen> {
 
   void _showSettingsSheet() {
     _showDarkSheet(
-      (context) => _GameSettingsSheet(
+      (sheetContext) => _GameSettingsSheet(
         playerCount: _state.playerCount,
         targetScore: _state.targetScore,
         onPlayerCountChanged: (count) =>
             _updateState(_state.setPlayerCount(count)),
         onTargetScoreChanged: (target) =>
             _updateState(_state.setTargetScore(target)),
+        onCheckForUpdates: () {
+          Navigator.pop(sheetContext);
+          _handleManualUpdateCheck();
+        },
       ),
     );
   }
@@ -841,12 +879,14 @@ class _GameSettingsSheet extends StatefulWidget {
   final int? targetScore;
   final ValueChanged<int> onPlayerCountChanged;
   final ValueChanged<int?> onTargetScoreChanged;
+  final VoidCallback onCheckForUpdates;
 
   const _GameSettingsSheet({
     required this.playerCount,
     required this.targetScore,
     required this.onPlayerCountChanged,
     required this.onTargetScoreChanged,
+    required this.onCheckForUpdates,
   });
 
   @override
@@ -859,6 +899,7 @@ class _GameSettingsSheetState extends State<_GameSettingsSheet> {
   late int _count;
   late int? _target;
   late final TextEditingController _customController;
+  String _currentVersion = '...';
 
   @override
   void initState() {
@@ -869,6 +910,14 @@ class _GameSettingsSheetState extends State<_GameSettingsSheet> {
     _customController = TextEditingController(
       text: isCustom ? '$_target' : '',
     );
+    _loadCurrentVersion();
+  }
+
+  Future<void> _loadCurrentVersion() async {
+    final version = await AppUpdateService.instance.getCurrentVersion();
+    if (mounted) {
+      setState(() => _currentVersion = version);
+    }
   }
 
   @override
@@ -1003,6 +1052,77 @@ class _GameSettingsSheetState extends State<_GameSettingsSheet> {
                   child: const Text('Apply'),
                 ),
               ],
+            ),
+            const SizedBox(height: 20),
+
+            // App Updates card
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.05),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: Colors.white12),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.greenAccent.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(
+                          Icons.system_update,
+                          color: Colors.greenAccent,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'App Updates',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                              ),
+                            ),
+                            Text(
+                              'Current version: v$_currentVersion',
+                              style: const TextStyle(
+                                color: Colors.white54,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: widget.onCheckForUpdates,
+                    icon: const Icon(Icons.refresh, size: 18),
+                    label: const Text('Check for Updates'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.greenAccent,
+                      side: BorderSide(
+                        color: Colors.greenAccent.withValues(alpha: 0.4),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
